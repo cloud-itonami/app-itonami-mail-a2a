@@ -1,0 +1,30 @@
+name: OSDK & OaC Verification
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "osdk/**"
+      - ".github/workflows/osdk-ci.yml"
+  pull_request:
+    paths:
+      - "osdk/**"
+      - ".github/workflows/osdk-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  osdk-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: pnpm --dir osdk install --no-frozen-lockfile
+      - run: pnpm --dir osdk run check

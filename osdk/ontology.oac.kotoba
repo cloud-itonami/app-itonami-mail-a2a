@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-mail-a2a
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.maila2a.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-mail-a2a")
+  (:iri-base "https://itonami.cloud/ns/mail-a2a#")
+
+  (class :mail-a2a/MailThread
+    (:extends [:kotoba/Resource])
+    (:implements [:mail-a2a/DomainGovernedArtifact])
+    (:primary-key :mail-a2a/threadId)
+    (:required [:mail-a2a/threadId :mail-a2a/subjectLine :mail-a2a/messageId :mail-a2a/threadState])
+    (:invariant "A2aTask.taskState must only transition through valid A2A v1.0 state machine edges, and each transition must be reflected in MailThread.threa")
+    (:meaning "Enforces that A2A task state transitions are only valid when bound to a corresponding mail thread state change."))
+
+  (class :mail-a2a/A2aTask
+    (:extends [:kotoba/Resource])
+    (:implements [:mail-a2a/DomainGovernedArtifact])
+    (:primary-key :mail-a2a/taskId)
+    (:required [:mail-a2a/taskId :mail-a2a/taskState :mail-a2a/agentCardUri :mail-a2a/inputPayload :mail-a2a/outputPayload :mail-a2a/threadId :mail-a2a/envelopeId])
+    (:invariant "If A2aTask.taskState equals 'working' then all linked X402PaymentObject.paymentStatus must equal 'settled'.")
+    (:meaning "Guards that tasks requiring x402 payment cannot proceed to working state until payment is settled."))
+
+  (class :mail-a2a/X402PaymentObject
+    (:extends [:kotoba/Resource])
+    (:implements [:mail-a2a/DomainGovernedArtifact])
+    (:primary-key :mail-a2a/paymentId)
+    (:required [:mail-a2a/paymentId :mail-a2a/paymentAmount :mail-a2a/paymentCurrency :mail-a2a/paymentStatus :mail-a2a/settledAt :mail-a2a/taskId])
+    (:invariant "MlsGroup.epochNumber must be monotonically increasing and lastRotationAt must be set for every epoch increment.")
+    (:meaning "Ensures MLS group key rotation maintains forward secrecy properties per RFC 9420."))
+
+  (class :mail-a2a/MlsGroup
+    (:extends [:kotoba/Resource])
+    (:implements [:mail-a2a/DomainGovernedArtifact])
+    (:primary-key :mail-a2a/groupId)
+    (:required [:mail-a2a/groupId :mail-a2a/epochNumber :mail-a2a/memberCount :mail-a2a/lastRotationAt :mail-a2a/groupActive :mail-a2a/envelopeId])
+    (:invariant "MailEnvelope.envelopeVersion must equal 'v1' and mimeType must be a registered MIME type.")
+    (:meaning "Validates that mail envelopes conform to envelope-v1.schema.json before delivery."))
+
+  (class :mail-a2a/MailEnvelope
+    (:extends [:kotoba/Resource])
+    (:implements [:mail-a2a/DomainGovernedArtifact])
+    (:primary-key :mail-a2a/envelopeId)
+    (:required [:mail-a2a/envelopeId :mail-a2a/envelopeVersion :mail-a2a/mimeType :mail-a2a/securityFormat :mail-a2a/payloadSizeBytes])
+    (:invariant "If A2aTask.taskState is 'submitted' then the linked AgentCard.supportedBindings must contain 'mail-a2a'.")
+    (:meaning "Ensures that tasks can only be submitted to agents whose supported bindings include mail-a2a."))
+
+  (class :mail-a2a/AgentCard
+    (:extends [:kotoba/Resource])
+    (:implements [:mail-a2a/DomainGovernedArtifact])
+    (:primary-key :mail-a2a/cardId)
+    (:required [:mail-a2a/cardId :mail-a2a/agentName :mail-a2a/supportedBindings :mail-a2a/endpointUri :mail-a2a/cardActive :mail-a2a/taskId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An agent card document describing a remote agent's capabilities, endpoints, and supported bindings."))
+
+  (relation :mail-a2a/threadCarriesTask
+    (:from :mail-a2a/MailThread)
+    (:to :mail-a2a/A2aTask)
+    (:foreign-key :mail-a2a/threadId))
+
+  (relation :mail-a2a/taskRequiresPayment
+    (:from :mail-a2a/A2aTask)
+    (:to :mail-a2a/X402PaymentObject)
+    (:foreign-key :mail-a2a/taskId))
+
+  (relation :mail-a2a/envelopeDeliversTask
+    (:from :mail-a2a/MailEnvelope)
+    (:to :mail-a2a/A2aTask)
+    (:foreign-key :mail-a2a/envelopeId))
+
+  (relation :mail-a2a/envelopeSecuresGroup
+    (:from :mail-a2a/MailEnvelope)
+    (:to :mail-a2a/MlsGroup)
+    (:foreign-key :mail-a2a/envelopeId))
+
+  (relation :mail-a2a/taskTargetsAgent
+    (:from :mail-a2a/A2aTask)
+    (:to :mail-a2a/AgentCard)
+    (:foreign-key :mail-a2a/taskId))
+
+  (action :mail-a2a/submit-task
+    (:target :mail-a2a/A2aTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new A2A task and initiates the mail thread binding for task submission."))
+
+  (action :mail-a2a/settle-payment
+    (:target :mail-a2a/X402PaymentObject)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an x402 payment object as settled and records the settlement timestamp."))
+
+  (action :mail-a2a/rotate-mls-keys
+    (:target :mail-a2a/MlsGroup)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a key rotation within the MLS group, advancing the epoch and updating member keys."))
+
+  (action :mail-a2a/seal-envelope
+    (:target :mail-a2a/MailEnvelope)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies the specified security format (S/MIME, OpenPGP, or MLS) to seal the mail envelope."))
+
+  (action :mail-a2a/register-agent-card
+    (:target :mail-a2a/AgentCard)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers or updates an agent card document in the ontology for agent discovery."))
+
+)
