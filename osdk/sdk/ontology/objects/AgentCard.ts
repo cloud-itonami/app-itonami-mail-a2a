@@ -17,24 +17,34 @@ import type {
 
 export namespace AgentCard {
   export type PropertyKeys =
+    | 'agentCardId'
     | 'agentName'
-    | 'cardActive'
-    | 'cardId'
+    | 'agentVersion'
+    | 'authenticationSchemes'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endpointUri'
     | 'executionMode'
     | 'governanceStatus'
-    | 'supportedBindings'
-    | 'taskId'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'supportedSkills'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly targetingTask: $SingleLinkAccessor<A2aTask>;
+    readonly issuedTasks: A2aTask.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AgentCardId'
+     */
+    readonly agentCardId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -44,15 +54,21 @@ export namespace AgentCard {
     /**
      *   property status: active
      *
-     *   display name: 'CardActive'
+     *   display name: 'AgentVersion'
      */
-    readonly cardActive: $PropType['boolean'] | undefined;
+    readonly agentVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CardId'
+     *   display name: 'AuthenticationSchemes'
      */
-    readonly cardId: $PropType['string'];
+    readonly authenticationSchemes: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,12 +84,6 @@ export namespace AgentCard {
     /**
      *   property status: active
      *
-     *   display name: 'EndpointUri'
-     */
-    readonly endpointUri: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -86,15 +96,33 @@ export namespace AgentCard {
     /**
      *   property status: active
      *
-     *   display name: 'SupportedBindings'
+     *   display name: 'IsActive'
      */
-    readonly supportedBindings: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaskId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly taskId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SupportedSkills'
+     */
+    readonly supportedSkills: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +156,16 @@ export interface AgentCard extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AgentCard';
-  primaryKeyApiName: 'cardId';
+  primaryKeyApiName: 'agentCardId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AgentCard.ObjectSet;
     props: AgentCard.Props;
     linksType: AgentCard.Links;
     strictProps: AgentCard.StrictProps;
-    requiredProps: 'cardId';
+    requiredProps: 'agentCardId';
     apiName: 'AgentCard';
-    description: "An agent card document describing a remote agent's capabilities, endpoints, and supported bindings.";
+    description: 'An A2A agent capability descriptor published as a JSON-LD document, advertising supported skills, authentication requirements, and endpoint bindings.';
     displayName: 'Agent Card';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,24 @@ export interface AgentCard extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetingTask: $ObjectMetadata.Link<A2aTask, false>;
+      issuedTasks: $ObjectMetadata.Link<A2aTask, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'cardId';
+    primaryKeyApiName: 'agentCardId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AgentCardId'
+       */
+      agentCardId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +201,21 @@ export interface AgentCard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CardActive'
+       *   display name: 'AgentVersion'
        */
-      cardActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      agentVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CardId'
+       *   display name: 'AuthenticationSchemes'
        */
-      cardId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      authenticationSchemes: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +231,6 @@ export interface AgentCard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndpointUri'
-       */
-      endpointUri: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,15 +243,33 @@ export interface AgentCard extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SupportedBindings'
+       *   display name: 'IsActive'
        */
-      supportedBindings: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaskId'
+       *   display name: 'OntologyVerificationState'
        */
-      taskId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SupportedSkills'
+       */
+      supportedSkills: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +285,7 @@ export interface AgentCard extends $ObjectTypeDefinition {
     };
     rid: 'ri.AgentCard';
     status: 'ACTIVE';
-    titleProperty: 'cardId';
+    titleProperty: 'agentCardId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +295,7 @@ export const AgentCard = {
   type: 'object',
   apiName: 'AgentCard',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'cardId',
+  primaryKeyApiName: 'agentCardId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AgentCard',

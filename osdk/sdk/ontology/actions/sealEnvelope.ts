@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace sealEnvelope {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,14 +35,14 @@ export namespace sealEnvelope {
       nullable: false;
       type: 'string';
     };
-    envelopeVersion: {
-      displayName: 'EnvelopeVersion';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    executionMode: {
-      displayName: 'ExecutionMode';
+    fromAddress: {
+      displayName: 'FromAddress';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,22 +53,46 @@ export namespace sealEnvelope {
       nullable: false;
       type: 'string';
     };
-    mimeType: {
-      displayName: 'MimeType';
+    isSealed: {
+      displayName: 'IsSealed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    messageId: {
+      displayName: 'MessageId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    payloadSizeBytes: {
-      displayName: 'PayloadSizeBytes';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    securityFormat: {
-      displayName: 'SecurityFormat';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sealedAt: {
+      displayName: 'SealedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    subject: {
+      displayName: 'Subject';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    toAddress: {
+      displayName: 'ToAddress';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,26 +110,36 @@ export namespace sealEnvelope {
   };
 
   /**
-   * Applies the specified security format (S/MIME, OpenPGP, or MLS) to seal the mail envelope.
+   * Applies S/MIME 4.0 or OpenPGP/MIME cryptographic protection to a mail envelope, producing a sealed envelope with authenticated confidential one-to-one delivery semantics.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly envelopeId: ActionParam.PrimitiveType<'string'>;
 
-    readonly envelopeVersion: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly fromAddress: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly mimeType: ActionParam.PrimitiveType<'string'>;
+    readonly isSealed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly payloadSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly messageId: ActionParam.PrimitiveType<'string'>;
 
-    readonly securityFormat: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sealedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly subject: ActionParam.PrimitiveType<'string'>;
+
+    readonly toAddress?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace sealEnvelope {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Applies the specified security format (S/MIME, OpenPGP, or MLS) to seal the mail envelope.
+     * Applies S/MIME 4.0 or OpenPGP/MIME cryptographic protection to a mail envelope, producing a sealed envelope with authenticated confidential one-to-one delivery semantics.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: sealEnvelope.Params,
@@ -124,29 +164,34 @@ export namespace sealEnvelope {
 }
 
 /**
- * Applies the specified security format (S/MIME, OpenPGP, or MLS) to seal the mail envelope.
+ * Applies S/MIME 4.0 or OpenPGP/MIME cryptographic protection to a mail envelope, producing a sealed envelope with authenticated confidential one-to-one delivery semantics.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} envelopeId
- * @param {ActionParam.PrimitiveType<"string">} envelopeVersion
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} fromAddress
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} mimeType
- * @param {ActionParam.PrimitiveType<"integer">} [payloadSizeBytes]
- * @param {ActionParam.PrimitiveType<"string">} securityFormat
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSealed]
+ * @param {ActionParam.PrimitiveType<"string">} messageId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [sealedAt]
+ * @param {ActionParam.PrimitiveType<"string">} subject
+ * @param {ActionParam.PrimitiveType<"string">} [toAddress]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface sealEnvelope extends ActionDefinition<sealEnvelope.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'sealEnvelope';
-    description: 'Applies the specified security format (S/MIME, OpenPGP, or MLS) to seal the mail envelope.';
-    displayName: 'Seal Envelope';
+    description: 'Applies S/MIME 4.0 or OpenPGP/MIME cryptographic protection to a mail envelope, producing a sealed envelope with authenticated confidential one-to-one delivery semantics.';
+    displayName: 'Seal Mail Envelope';
     modifiedEntities: {
       MailEnvelope: {
         created: true;

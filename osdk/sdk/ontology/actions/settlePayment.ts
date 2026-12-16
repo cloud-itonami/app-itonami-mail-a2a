@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace settlePayment {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,6 +29,12 @@ export namespace settlePayment {
       nullable: false;
       type: 'boolean';
     };
+    envelopeId: {
+      displayName: 'EnvelopeId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -33,6 +45,18 @@ export namespace settlePayment {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    isSettled: {
+      displayName: 'IsSettled';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     paymentAmount: {
@@ -47,8 +71,8 @@ export namespace settlePayment {
       nullable: false;
       type: 'string';
     };
-    paymentId: {
-      displayName: 'PaymentId';
+    paymentObjectId: {
+      displayName: 'PaymentObjectId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,17 +83,17 @@ export namespace settlePayment {
       nullable: false;
       type: 'string';
     };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     settledAt: {
       displayName: 'SettledAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    taskId: {
-      displayName: 'TaskId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +110,36 @@ export namespace settlePayment {
   };
 
   /**
-   * Marks an x402 payment object as settled and records the settlement timestamp.
+   * Processes the settlement of an x402 v2 payment object, transitioning its status from pending to settled or failed based on payment verification.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly envelopeId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isSettled?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly paymentAmount: ActionParam.PrimitiveType<'double'>;
 
     readonly paymentCurrency: ActionParam.PrimitiveType<'string'>;
 
-    readonly paymentId: ActionParam.PrimitiveType<'string'>;
+    readonly paymentObjectId: ActionParam.PrimitiveType<'string'>;
 
     readonly paymentStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly settledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly taskId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly settledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace settlePayment {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an x402 payment object as settled and records the settlement timestamp.
+     * Processes the settlement of an x402 v2 payment object, transitioning its status from pending to settled or failed based on payment verification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: settlePayment.Params,
@@ -132,30 +164,34 @@ export namespace settlePayment {
 }
 
 /**
- * Marks an x402 payment object as settled and records the settlement timestamp.
+ * Processes the settlement of an x402 v2 payment object, transitioning its status from pending to settled or failed based on payment verification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} [envelopeId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSettled]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"double">} paymentAmount
  * @param {ActionParam.PrimitiveType<"string">} paymentCurrency
- * @param {ActionParam.PrimitiveType<"string">} paymentId
+ * @param {ActionParam.PrimitiveType<"string">} paymentObjectId
  * @param {ActionParam.PrimitiveType<"string">} paymentStatus
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [settledAt]
- * @param {ActionParam.PrimitiveType<"string">} [taskId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface settlePayment extends ActionDefinition<settlePayment.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'settlePayment';
-    description: 'Marks an x402 payment object as settled and records the settlement timestamp.';
-    displayName: 'Settle Payment';
+    description: 'Processes the settlement of an x402 v2 payment object, transitioning its status from pending to settled or failed based on payment verification.';
+    displayName: 'Settle X402 Payment';
     modifiedEntities: {
       X402PaymentObject: {
         created: true;

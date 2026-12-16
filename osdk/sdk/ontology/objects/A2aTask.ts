@@ -2,9 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MailThread } from './MailThread.js';
-import type { X402PaymentObject } from './X402PaymentObject.js';
 import type { MailEnvelope } from './MailEnvelope.js';
 import type { AgentCard } from './AgentCard.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,34 +21,50 @@ import type {
 
 export namespace A2aTask {
   export type PropertyKeys =
-    | 'agentCardUri'
+    | 'agentCardId'
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'envelopeId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'inputPayload'
-    | 'outputPayload'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'retryCount'
+    | 'submittedAt'
     | 'taskId'
     | 'taskState'
-    | 'threadId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly carryingThread: $SingleLinkAccessor<MailThread>;
-    readonly deliveringEnvelope: $SingleLinkAccessor<MailEnvelope>;
-    readonly requiredPayments: X402PaymentObject.ObjectSet;
-    readonly targetedAgents: AgentCard.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly issuingAgent: $SingleLinkAccessor<AgentCard>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly task: $SingleLinkAccessor<MailEnvelope>;
+    readonly tasks: MailThread.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AgentCardUri'
+     *   display name: 'AgentCardId'
      */
-    readonly agentCardUri: $PropType['string'] | undefined;
+    readonly agentCardId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +98,27 @@ export namespace A2aTask {
     /**
      *   property status: active
      *
-     *   display name: 'InputPayload'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly inputPayload: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OutputPayload'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly outputPayload: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RetryCount'
+     */
+    readonly retryCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmittedAt'
+     */
+    readonly submittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -102,12 +131,6 @@ export namespace A2aTask {
      *   display name: 'TaskState'
      */
     readonly taskState: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ThreadId'
-     */
-    readonly threadId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -150,7 +173,7 @@ export interface A2aTask extends $ObjectTypeDefinition {
     strictProps: A2aTask.StrictProps;
     requiredProps: 'taskId';
     apiName: 'A2aTask';
-    description: 'An A2A v1.0 task entity whose lifecycle is bound to mail thread state transitions.';
+    description: 'An A2A v1.0 task lifecycle instance bound to a mail thread, tracking state transitions from submission through execution to completion.';
     displayName: 'A2A Task';
     icon: {
       type: 'blueprint';
@@ -159,16 +182,17 @@ export interface A2aTask extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      carryingThread: $ObjectMetadata.Link<MailThread, false>;
-      deliveringEnvelope: $ObjectMetadata.Link<MailEnvelope, false>;
-      requiredPayments: $ObjectMetadata.Link<X402PaymentObject, true>;
-      targetedAgents: $ObjectMetadata.Link<AgentCard, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      issuingAgent: $ObjectMetadata.Link<AgentCard, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      task: $ObjectMetadata.Link<MailEnvelope, false>;
+      tasks: $ObjectMetadata.Link<MailThread, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'taskId';
@@ -177,9 +201,21 @@ export interface A2aTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AgentCardUri'
+       *   display name: 'AgentCardId'
        */
-      agentCardUri: $PropertyDef<'string', 'nullable', 'single'>;
+      agentCardId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,15 +249,27 @@ export interface A2aTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InputPayload'
+       *   display name: 'OntologyVerificationState'
        */
-      inputPayload: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OutputPayload'
+       *   display name: 'RepositoryAnchorId'
        */
-      outputPayload: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RetryCount'
+       */
+      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubmittedAt'
+       */
+      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,12 +282,6 @@ export interface A2aTask extends $ObjectTypeDefinition {
        *   display name: 'TaskState'
        */
       taskState: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ThreadId'
-       */
-      threadId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

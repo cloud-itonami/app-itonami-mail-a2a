@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,168 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-mail-a2a under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objMailThread = defineObject({
-  apiName: "MailThread",
-  displayName: "Mail Thread",
-  pluralDisplayName: "Mail Threads",
-  description: "An RFC 5322 message thread that serves as the transport carrier for A2A task lifecycle state transitions.",
-  primaryKeyPropertyApiName: "threadId",
-  titlePropertyApiName: "threadId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    threadId: str(),
-    subjectLine: str(),
-    messageId: str(),
-    threadState: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objA2aTask = defineObject({
   apiName: "A2aTask",
   displayName: "A2A Task",
   pluralDisplayName: "A2A Tasks",
-  description: "An A2A v1.0 task entity whose lifecycle is bound to mail thread state transitions.",
+  description: "An A2A v1.0 task lifecycle instance bound to a mail thread, tracking state transitions from submission through execution to completion.",
   primaryKeyPropertyApiName: "taskId",
   titlePropertyApiName: "taskId",
   implementsInterfaces: interfaceMapping,
   properties: {
     taskId: str(),
     taskState: str(),
-    agentCardUri: str(),
-    inputPayload: str(),
-    outputPayload: str(),
-    threadId: str(),
+    submittedAt: ts(),
+    completedAt: ts(),
+    retryCount: int(),
     envelopeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objX402PaymentObject = defineObject({
-  apiName: "X402PaymentObject",
-  displayName: "X402 Payment Object",
-  pluralDisplayName: "X402 Payment Objects",
-  description: "A transport-neutral x402 v2 payment object carried within the protected JSON body of a mail envelope.",
-  primaryKeyPropertyApiName: "paymentId",
-  titlePropertyApiName: "paymentId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    paymentId: str(),
-    paymentAmount: dbl(),
-    paymentCurrency: str(),
-    paymentStatus: str(),
-    settledAt: ts(),
-    taskId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMlsGroup = defineObject({
-  apiName: "MlsGroup",
-  displayName: "MLS Group",
-  pluralDisplayName: "MLS Groups",
-  description: "An RFC 9420 message/mls group providing asynchronous group communication with forward secrecy and post-compromise security.",
-  primaryKeyPropertyApiName: "groupId",
-  titlePropertyApiName: "groupId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    groupId: str(),
-    epochNumber: int(),
-    memberCount: int(),
-    lastRotationAt: ts(),
-    groupActive: bool(),
-    envelopeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMailEnvelope = defineObject({
-  apiName: "MailEnvelope",
-  displayName: "Mail Envelope",
-  pluralDisplayName: "Mail Envelopes",
-  description: "A MIME envelope conforming to envelope-v1.schema.json that carries the A2A task payload and optional x402 payment objects.",
-  primaryKeyPropertyApiName: "envelopeId",
-  titlePropertyApiName: "envelopeId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    envelopeId: str(),
-    envelopeVersion: str(),
-    mimeType: str(),
-    securityFormat: str(),
-    payloadSizeBytes: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    agentCardId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -202,152 +156,352 @@ export const objAgentCard = defineObject({
   apiName: "AgentCard",
   displayName: "Agent Card",
   pluralDisplayName: "Agent Cards",
-  description: "An agent card document describing a remote agent's capabilities, endpoints, and supported bindings.",
-  primaryKeyPropertyApiName: "cardId",
-  titlePropertyApiName: "cardId",
+  description: "An A2A agent capability descriptor published as a JSON-LD document, advertising supported skills, authentication requirements, and endpoint bindings.",
+  primaryKeyPropertyApiName: "agentCardId",
+  titlePropertyApiName: "agentCardId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    cardId: str(),
+    agentCardId: str(),
     agentName: str(),
-    supportedBindings: str(),
-    endpointUri: str(),
-    cardActive: bool(),
-    taskId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    agentVersion: str(),
+    supportedSkills: str(),
+    authenticationSchemes: str(),
+    registeredAt: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkThreadCarriesTask = defineLink({
-  apiName: "threadCarriesTask",
+export const objMailEnvelope = defineObject({
+  apiName: "MailEnvelope",
+  displayName: "Mail Envelope",
+  pluralDisplayName: "Mail Envelopes",
+  description: "An RFC 5322-compliant MIME envelope carrying the transport-neutral x402 v2 payment object and A2A protocol payload within a protected JSON body.",
+  primaryKeyPropertyApiName: "envelopeId",
+  titlePropertyApiName: "envelopeId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    envelopeId: str(),
+    messageId: str(),
+    subject: str(),
+    fromAddress: str(),
+    toAddress: str(),
+    sealedAt: ts(),
+    isSealed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMailThread = defineObject({
+  apiName: "MailThread",
+  displayName: "Mail Thread",
+  pluralDisplayName: "Mail Threads",
+  description: "An RFC 5322 threading container that groups related mail envelopes into a conversation, mapping the A2A task lifecycle onto email thread semantics.",
+  primaryKeyPropertyApiName: "threadId",
+  titlePropertyApiName: "threadId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    threadId: str(),
+    threadSubject: str(),
+    envelopeCount: int(),
+    lastActivityAt: ts(),
+    isArchived: bool(),
+    threadDepth: int(),
+    taskId: str(),
+    mlsGroupId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMlsGroup = defineObject({
+  apiName: "MlsGroup",
+  displayName: "MLS Group",
+  pluralDisplayName: "MLS Groups",
+  description: "An RFC 9420 message/mls group providing asynchronous group communication with forward secrecy and post-compromise security for A2A agent collaboration.",
+  primaryKeyPropertyApiName: "mlsGroupId",
+  titlePropertyApiName: "mlsGroupId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    mlsGroupId: str(),
+    groupEpoch: int(),
+    memberCount: int(),
+    lastKeyRotationAt: ts(),
+    hasForwardSecrecy: bool(),
+    hasPostCompromiseSecurity: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objX402PaymentObject = defineObject({
+  apiName: "X402PaymentObject",
+  displayName: "X402 Payment Object",
+  pluralDisplayName: "X402 Payment Objects",
+  description: "A transport-neutral x402 v2 payment object carried within the protected JSON body of a mail envelope, enabling agent-to-agent micropayment settlement.",
+  primaryKeyPropertyApiName: "paymentObjectId",
+  titlePropertyApiName: "paymentObjectId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    paymentObjectId: str(),
+    paymentAmount: dbl(),
+    paymentCurrency: str(),
+    paymentStatus: str(),
+    settledAt: ts(),
+    isSettled: bool(),
+    envelopeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkTaskBelongsToThread = defineLink({
+  apiName: "taskBelongsToThread",
   one: {
+    object: objA2aTask,
+    metadata: {
+      apiName: "tasks",
+      displayName: "tasks",
+      pluralDisplayName: "tasks",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objMailThread,
     metadata: {
-      apiName: "carriedTasks",
-      displayName: "carriedTasks",
-      pluralDisplayName: "carriedTasks",
+      apiName: "thread",
+      displayName: "thread",
+      pluralDisplayName: "thread",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "taskId",
+});
+
+export const linkEnvelopeCarriesTask = defineLink({
+  apiName: "envelopeCarriesTask",
+  one: {
+    object: objMailEnvelope,
+    metadata: {
+      apiName: "envelopes",
+      displayName: "envelopes",
+      pluralDisplayName: "envelopes",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objA2aTask,
     metadata: {
-      apiName: "carryingThread",
-      displayName: "carryingThread",
-      pluralDisplayName: "carryingThread",
+      apiName: "task",
+      displayName: "task",
+      pluralDisplayName: "task",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "threadId",
+  manyForeignKeyProperty: "envelopeId",
 });
 
-export const linkTaskRequiresPayment = defineLink({
-  apiName: "taskRequiresPayment",
+export const linkAgentCardIssuedTask = defineLink({
+  apiName: "agentCardIssuedTask",
   one: {
+    object: objAgentCard,
+    metadata: {
+      apiName: "issuedTasks",
+      displayName: "issuedTasks",
+      pluralDisplayName: "issuedTasks",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objA2aTask,
     metadata: {
-      apiName: "requiredPayments",
-      displayName: "requiredPayments",
-      pluralDisplayName: "requiredPayments",
+      apiName: "issuingAgent",
+      displayName: "issuingAgent",
+      pluralDisplayName: "issuingAgent",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "agentCardId",
+});
+
+export const linkEnvelopeContainsPayment = defineLink({
+  apiName: "envelopeContainsPayment",
+  one: {
+    object: objMailEnvelope,
+    metadata: {
+      apiName: "envelopesViaEnvelopeContainsPayment",
+      displayName: "envelopesViaEnvelopeContainsPayment",
+      pluralDisplayName: "envelopesViaEnvelopeContainsPayment",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objX402PaymentObject,
     metadata: {
-      apiName: "requiredByTask",
-      displayName: "requiredByTask",
-      pluralDisplayName: "requiredByTask",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "taskId",
-});
-
-export const linkEnvelopeDeliversTask = defineLink({
-  apiName: "envelopeDeliversTask",
-  one: {
-    object: objMailEnvelope,
-    metadata: {
-      apiName: "deliveredTasks",
-      displayName: "deliveredTasks",
-      pluralDisplayName: "deliveredTasks",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objA2aTask,
-    metadata: {
-      apiName: "deliveringEnvelope",
-      displayName: "deliveringEnvelope",
-      pluralDisplayName: "deliveringEnvelope",
+      apiName: "paymentObject",
+      displayName: "paymentObject",
+      pluralDisplayName: "paymentObject",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "envelopeId",
 });
 
-export const linkEnvelopeSecuresGroup = defineLink({
-  apiName: "envelopeSecuresGroup",
+export const linkMlsGroupSecuresThread = defineLink({
+  apiName: "mlsGroupSecuresThread",
   one: {
-    object: objMailEnvelope,
-    metadata: {
-      apiName: "securesGroups",
-      displayName: "securesGroups",
-      pluralDisplayName: "securesGroups",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objMlsGroup,
     metadata: {
-      apiName: "securedByEnvelope",
-      displayName: "securedByEnvelope",
-      pluralDisplayName: "securedByEnvelope",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "envelopeId",
-});
-
-export const linkTaskTargetsAgent = defineLink({
-  apiName: "taskTargetsAgent",
-  one: {
-    object: objA2aTask,
-    metadata: {
-      apiName: "targetedAgents",
-      displayName: "targetedAgents",
-      pluralDisplayName: "targetedAgents",
+      apiName: "groups",
+      displayName: "groups",
+      pluralDisplayName: "groups",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAgentCard,
+    object: objMailThread,
     metadata: {
-      apiName: "targetingTask",
-      displayName: "targetingTask",
-      pluralDisplayName: "targetingTask",
+      apiName: "securedThread",
+      displayName: "securedThread",
+      pluralDisplayName: "securedThread",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "taskId",
+  manyForeignKeyProperty: "mlsGroupId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "mailA2aToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "mailA2aGovernedRecords",
+      displayName: "mailA2aGovernedRecords",
+      pluralDisplayName: "mailA2aGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objA2aTask,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "mailA2aToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "mailA2aDomainItems",
+      displayName: "mailA2aDomainItems",
+      pluralDisplayName: "mailA2aDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objA2aTask,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterAgentCard = defineCreateObjectAction({
+  objectType: objAgentCard,
+  apiName: "register-agent-card",
+  displayName: "Register Agent Card",
+  description: "Publishes a new A2A agent capability descriptor as a JSON-LD document, advertising supported skills, authentication requirements, and endpoint bindings for task delegation.",
+  status: "active",
+  parameterConfiguration: {
+    agentCardId: reqStr(),
+    agentName: reqStr(),
+    agentVersion: reqStr(),
+    supportedSkills: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSealEnvelope = defineCreateObjectAction({
+  objectType: objMailEnvelope,
+  apiName: "seal-envelope",
+  displayName: "Seal Mail Envelope",
+  description: "Applies S/MIME 4.0 or OpenPGP/MIME cryptographic protection to a mail envelope, producing a sealed envelope with authenticated confidential one-to-one delivery semantics.",
+  status: "active",
+  parameterConfiguration: {
+    envelopeId: reqStr(),
+    messageId: reqStr(),
+    subject: reqStr(),
+    fromAddress: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionSubmitTask = defineCreateObjectAction({
   objectType: objA2aTask,
   apiName: "submit-task",
-  displayName: "Submit Task",
-  description: "Creates a new A2A task and initiates the mail thread binding for task submission.",
+  displayName: "Submit A2A Task",
+  description: "Creates a new A2A task instance and binds it to a mail thread, initiating the task lifecycle from the submitted state with execution mode and egress posture validation.",
   status: "active",
   parameterConfiguration: {
     taskId: reqStr(),
     taskState: reqStr(),
-    agentCardUri: reqStr(),
-    inputPayload: reqStr(),
+    submittedAt: reqTs(),
+    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -359,11 +513,11 @@ export const actionSubmitTask = defineCreateObjectAction({
 export const actionSettlePayment = defineCreateObjectAction({
   objectType: objX402PaymentObject,
   apiName: "settle-payment",
-  displayName: "Settle Payment",
-  description: "Marks an x402 payment object as settled and records the settlement timestamp.",
+  displayName: "Settle X402 Payment",
+  description: "Processes the settlement of an x402 v2 payment object, transitioning its status from pending to settled or failed based on payment verification.",
   status: "active",
   parameterConfiguration: {
-    paymentId: reqStr(),
+    paymentObjectId: reqStr(),
     paymentAmount: reqDbl(),
     paymentCurrency: reqStr(),
     paymentStatus: reqStr(),
@@ -379,51 +533,13 @@ export const actionRotateMlsKeys = defineCreateObjectAction({
   objectType: objMlsGroup,
   apiName: "rotate-mls-keys",
   displayName: "Rotate MLS Keys",
-  description: "Triggers a key rotation within the MLS group, advancing the epoch and updating member keys.",
+  description: "Initiates a key rotation event for an MLS group, advancing the epoch to maintain forward secrecy and post-compromise security guarantees.",
   status: "active",
   parameterConfiguration: {
-    groupId: reqStr(),
-    epochNumber: reqInt(),
+    mlsGroupId: reqStr(),
+    groupEpoch: reqInt(),
     memberCount: reqInt(),
-    lastRotationAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSealEnvelope = defineCreateObjectAction({
-  objectType: objMailEnvelope,
-  apiName: "seal-envelope",
-  displayName: "Seal Envelope",
-  description: "Applies the specified security format (S/MIME, OpenPGP, or MLS) to seal the mail envelope.",
-  status: "active",
-  parameterConfiguration: {
-    envelopeId: reqStr(),
-    envelopeVersion: reqStr(),
-    mimeType: reqStr(),
-    securityFormat: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterAgentCard = defineCreateObjectAction({
-  objectType: objAgentCard,
-  apiName: "register-agent-card",
-  displayName: "Register Agent Card",
-  description: "Registers or updates an agent card document in the ontology for agent discovery.",
-  status: "active",
-  parameterConfiguration: {
-    cardId: reqStr(),
-    agentName: reqStr(),
-    supportedBindings: reqStr(),
-    endpointUri: reqStr(),
+    lastKeyRotationAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

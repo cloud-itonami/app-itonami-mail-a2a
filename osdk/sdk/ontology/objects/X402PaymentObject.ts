@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { A2aTask } from './A2aTask.js';
+import type { MailEnvelope } from './MailEnvelope.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,34 @@ import type {
 
 export namespace X402PaymentObject {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'envelopeId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isSettled'
+    | 'ontologyVerificationState'
     | 'paymentAmount'
     | 'paymentCurrency'
-    | 'paymentId'
+    | 'paymentObjectId'
     | 'paymentStatus'
+    | 'repositoryAnchorId'
     | 'settledAt'
-    | 'taskId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly requiredByTask: $SingleLinkAccessor<A2aTask>;
+    readonly paymentObject: $SingleLinkAccessor<MailEnvelope>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,6 +60,12 @@ export namespace X402PaymentObject {
     /**
      *   property status: active
      *
+     *   display name: 'EnvelopeId'
+     */
+    readonly envelopeId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -59,6 +75,18 @@ export namespace X402PaymentObject {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsSettled'
+     */
+    readonly isSettled: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +102,9 @@ export namespace X402PaymentObject {
     /**
      *   property status: active
      *
-     *   display name: 'PaymentId'
+     *   display name: 'PaymentObjectId'
      */
-    readonly paymentId: $PropType['string'];
+    readonly paymentObjectId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -86,15 +114,15 @@ export namespace X402PaymentObject {
     /**
      *   property status: active
      *
-     *   display name: 'SettledAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly settledAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaskId'
+     *   display name: 'SettledAt'
      */
-    readonly taskId: $PropType['string'] | undefined;
+    readonly settledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +156,16 @@ export interface X402PaymentObject extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'X402PaymentObject';
-  primaryKeyApiName: 'paymentId';
+  primaryKeyApiName: 'paymentObjectId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: X402PaymentObject.ObjectSet;
     props: X402PaymentObject.Props;
     linksType: X402PaymentObject.Links;
     strictProps: X402PaymentObject.StrictProps;
-    requiredProps: 'paymentId';
+    requiredProps: 'paymentObjectId';
     apiName: 'X402PaymentObject';
-    description: 'A transport-neutral x402 v2 payment object carried within the protected JSON body of a mail envelope.';
+    description: 'A transport-neutral x402 v2 payment object carried within the protected JSON body of a mail envelope, enabling agent-to-agent micropayment settlement.';
     displayName: 'X402 Payment Object';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,24 @@ export interface X402PaymentObject extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      requiredByTask: $ObjectMetadata.Link<A2aTask, false>;
+      paymentObject: $ObjectMetadata.Link<MailEnvelope, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'paymentId';
+    primaryKeyApiName: 'paymentObjectId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,6 +207,12 @@ export interface X402PaymentObject extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EnvelopeId'
+       */
+      envelopeId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -182,6 +222,18 @@ export interface X402PaymentObject extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsSettled'
+       */
+      isSettled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +249,9 @@ export interface X402PaymentObject extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PaymentId'
+       *   display name: 'PaymentObjectId'
        */
-      paymentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      paymentObjectId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +261,15 @@ export interface X402PaymentObject extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SettledAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      settledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaskId'
+       *   display name: 'SettledAt'
        */
-      taskId: $PropertyDef<'string', 'nullable', 'single'>;
+      settledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +285,7 @@ export interface X402PaymentObject extends $ObjectTypeDefinition {
     };
     rid: 'ri.X402PaymentObject';
     status: 'ACTIVE';
-    titleProperty: 'paymentId';
+    titleProperty: 'paymentObjectId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +295,7 @@ export const X402PaymentObject = {
   type: 'object',
   apiName: 'X402PaymentObject',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'paymentId',
+  primaryKeyApiName: 'paymentObjectId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.X402PaymentObject',

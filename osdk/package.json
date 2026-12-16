@@ -7,6 +7,8 @@
     "node": ">=22.18 <25"
   },
   "description": "Palantir Foundry OSDK & Kotoba OaC package for cloud-itonami/app-itonami-mail-a2a (MailA2A Ontology) under ADR-2608130100 and ADR-0093.",
+  "crossOntologyLinks": true,
+  "verificationState": "hypothesis",
   "scripts": {
     "compile": "maker -i ontology.mts -o ontology.json",
     "build-sdk": "tsc --module NodeNext --moduleResolution NodeNext --target ES2022 --strict --skipLibCheck --declaration --outDir sdk/dist sdk/index.ts",

@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { A2aTask } from './A2aTask.js';
-import type { MlsGroup } from './MlsGroup.js';
+import type { X402PaymentObject } from './X402PaymentObject.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +18,35 @@ import type {
 
 export namespace MailEnvelope {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'envelopeId'
-    | 'envelopeVersion'
     | 'executionMode'
+    | 'fromAddress'
     | 'governanceStatus'
-    | 'mimeType'
-    | 'payloadSizeBytes'
-    | 'securityFormat'
+    | 'isSealed'
+    | 'messageId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sealedAt'
+    | 'subject'
+    | 'toAddress'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deliveredTasks: A2aTask.ObjectSet;
-    readonly securesGroups: MlsGroup.ObjectSet;
+    readonly envelopes: A2aTask.ObjectSet;
+    readonly envelopesViaEnvelopeContainsPayment: X402PaymentObject.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +68,15 @@ export namespace MailEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'EnvelopeVersion'
-     */
-    readonly envelopeVersion: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FromAddress'
+     */
+    readonly fromAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +86,45 @@ export namespace MailEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'MimeType'
+     *   display name: 'IsSealed'
      */
-    readonly mimeType: $PropType['string'] | undefined;
+    readonly isSealed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadSizeBytes'
+     *   display name: 'MessageId'
      */
-    readonly payloadSizeBytes: $PropType['integer'] | undefined;
+    readonly messageId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SecurityFormat'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly securityFormat: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SealedAt'
+     */
+    readonly sealedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Subject'
+     */
+    readonly subject: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ToAddress'
+     */
+    readonly toAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +167,7 @@ export interface MailEnvelope extends $ObjectTypeDefinition {
     strictProps: MailEnvelope.StrictProps;
     requiredProps: 'envelopeId';
     apiName: 'MailEnvelope';
-    description: 'A MIME envelope conforming to envelope-v1.schema.json that carries the A2A task payload and optional x402 payment objects.';
+    description: 'An RFC 5322-compliant MIME envelope carrying the transport-neutral x402 v2 payment object and A2A protocol payload within a protected JSON body.';
     displayName: 'Mail Envelope';
     icon: {
       type: 'blueprint';
@@ -141,19 +176,25 @@ export interface MailEnvelope extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deliveredTasks: $ObjectMetadata.Link<A2aTask, true>;
-      securesGroups: $ObjectMetadata.Link<MlsGroup, true>;
+      envelopes: $ObjectMetadata.Link<A2aTask, true>;
+      envelopesViaEnvelopeContainsPayment: $ObjectMetadata.Link<X402PaymentObject, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'envelopeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,15 +216,15 @@ export interface MailEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnvelopeVersion'
-       */
-      envelopeVersion: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FromAddress'
+       */
+      fromAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +234,45 @@ export interface MailEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MimeType'
+       *   display name: 'IsSealed'
        */
-      mimeType: $PropertyDef<'string', 'nullable', 'single'>;
+      isSealed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadSizeBytes'
+       *   display name: 'MessageId'
        */
-      payloadSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      messageId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SecurityFormat'
+       *   display name: 'OntologyVerificationState'
        */
-      securityFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SealedAt'
+       */
+      sealedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Subject'
+       */
+      subject: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ToAddress'
+       */
+      toAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

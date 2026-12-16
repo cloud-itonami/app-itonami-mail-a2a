@@ -183,9 +183,32 @@ export function getSchemaSummary() {
       linkTypes?: Record<string, unknown>;
       interfaceTypes?: Record<string, unknown>;
     };
+    importedOntology?: {
+      objectTypes?: Record<string, unknown>;
+      interfaceTypes?: Record<string, unknown>;
+    };
   };
   const ont = raw.ontology ?? {};
+  const imp = raw.importedOntology ?? {};
+  const linkEntries = Object.values(ont.linkTypes ?? {}) as Array<{
+    linkType?: {
+      definition?: {
+        oneToMany?: {
+          objectTypeRidOneSide?: string;
+          objectTypeRidManySide?: string;
+        };
+      };
+    };
+  }>;
+  const crossLinks = linkEntries
+    .filter((entry) => {
+      const oneObj = entry?.linkType?.definition?.oneToMany?.objectTypeRidOneSide ?? "";
+      const manyObj = entry?.linkType?.definition?.oneToMany?.objectTypeRidManySide ?? "";
+      return /^(gov|oac)./.test(oneObj) || /^(gov|oac)./.test(manyObj);
+    })
+    .map((entry) => entry?.linkType?.definition?.oneToMany?.objectTypeRidOneSide ?? "");
   const kotobaOacPath = join(osdkDir, "ontology.oac.kotoba");
+  const docsManifestPath = join(osdkDir, "docs-manifest.oac.kotoba");
   return {
     repo: REPO_FULL_NAME,
     ontologyRid: ONTOLOGY_RID,
@@ -195,7 +218,11 @@ export function getSchemaSummary() {
     actionTypes: Object.keys(ont.actionTypes ?? {}),
     linkTypes: Object.keys(ont.linkTypes ?? {}),
     interfaceTypes: Object.keys(ont.interfaceTypes ?? {}),
+    importedInterfaceTypes: Object.keys(imp.interfaceTypes ?? {}),
+    importedObjectTypes: Object.keys(imp.objectTypes ?? {}),
+    crossOntologyLinks: crossLinks,
     kotobaOacPresent: existsSync(kotobaOacPath),
+    docsManifestPresent: existsSync(docsManifestPath),
     adrs: { greenCross: GREEN_CROSS_ADR, credentialCards: CREDENTIAL_CARDS_ADR },
     reservedYataversePort: RESERVED_YATAVERSE_PORT,
   };

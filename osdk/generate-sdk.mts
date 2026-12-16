@@ -15,6 +15,20 @@ import {
 
 type OntologyIr = Parameters<typeof OntologyIrToFullMetadataConverter.getFullMetadataFromIr>[0];
 
+function mergeImportedIntoOntologyIr(raw: { ontology: OntologyIr; importedOntology?: Partial<OntologyIr> }): OntologyIr {
+  const ont = structuredClone(raw.ontology);
+  const imp = raw.importedOntology;
+  if (!imp) return ont;
+  return {
+    ...ont,
+    objectTypes: { ...(imp.objectTypes ?? {}), ...(ont.objectTypes ?? {}) },
+    interfaceTypes: { ...(imp.interfaceTypes ?? {}), ...(ont.interfaceTypes ?? {}) },
+    sharedPropertyTypes: { ...(imp.sharedPropertyTypes ?? {}), ...(ont.sharedPropertyTypes ?? {}) },
+    linkTypes: { ...(imp.linkTypes ?? {}), ...(ont.linkTypes ?? {}) },
+    actionTypes: { ...(imp.actionTypes ?? {}), ...(ont.actionTypes ?? {}) },
+  };
+}
+
 const osdkDir = import.meta.dirname;
 const writeMode = process.argv.includes("--write");
 const makerEntry = join(osdkDir, "node_modules", "@osdk", "maker", "bin", "maker.mjs");
@@ -42,8 +56,9 @@ async function generateInto(directory: string) {
   });
 
   const rawOntologyJson = await readFile(ontologyPath, "utf8");
-  const { ontology } = JSON.parse(rawOntologyJson) as { ontology: OntologyIr };
-  const metadata = OntologyIrToFullMetadataConverter.getFullMetadataFromIr(structuredClone(ontology));
+  const parsedRaw = JSON.parse(rawOntologyJson) as { ontology: OntologyIr; importedOntology?: Partial<OntologyIr> };
+  const mergedIr = mergeImportedIntoOntologyIr(parsedRaw);
+  const metadata = OntologyIrToFullMetadataConverter.getFullMetadataFromIr(mergedIr);
   metadata.ontology = {
     ...metadata.ontology,
     rid: ONTOLOGY_RID,

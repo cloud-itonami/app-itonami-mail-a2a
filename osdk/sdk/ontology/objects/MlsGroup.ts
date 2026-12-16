@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MailEnvelope } from './MailEnvelope.js';
+import type { MailThread } from './MailThread.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,33 @@ import type {
 
 export namespace MlsGroup {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'envelopeId'
-    | 'epochNumber'
     | 'executionMode'
     | 'governanceStatus'
-    | 'groupActive'
-    | 'groupId'
-    | 'lastRotationAt'
+    | 'groupEpoch'
+    | 'hasForwardSecrecy'
+    | 'hasPostCompromiseSecurity'
+    | 'lastKeyRotationAt'
     | 'memberCount'
+    | 'mlsGroupId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly securedByEnvelope: $SingleLinkAccessor<MailEnvelope>;
+    readonly groups: MailThread.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,18 +59,6 @@ export namespace MlsGroup {
     /**
      *   property status: active
      *
-     *   display name: 'EnvelopeId'
-     */
-    readonly envelopeId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EpochNumber'
-     */
-    readonly epochNumber: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +71,51 @@ export namespace MlsGroup {
     /**
      *   property status: active
      *
-     *   display name: 'GroupActive'
+     *   display name: 'GroupEpoch'
      */
-    readonly groupActive: $PropType['boolean'] | undefined;
+    readonly groupEpoch: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GroupId'
+     *   display name: 'HasForwardSecrecy'
      */
-    readonly groupId: $PropType['string'];
+    readonly hasForwardSecrecy: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRotationAt'
+     *   display name: 'HasPostCompromiseSecurity'
      */
-    readonly lastRotationAt: $PropType['timestamp'] | undefined;
+    readonly hasPostCompromiseSecurity: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastKeyRotationAt'
+     */
+    readonly lastKeyRotationAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'MemberCount'
      */
     readonly memberCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MlsGroupId'
+     */
+    readonly mlsGroupId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface MlsGroup extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MlsGroup';
-  primaryKeyApiName: 'groupId';
+  primaryKeyApiName: 'mlsGroupId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MlsGroup.ObjectSet;
     props: MlsGroup.Props;
     linksType: MlsGroup.Links;
     strictProps: MlsGroup.StrictProps;
-    requiredProps: 'groupId';
+    requiredProps: 'mlsGroupId';
     apiName: 'MlsGroup';
-    description: 'An RFC 9420 message/mls group providing asynchronous group communication with forward secrecy and post-compromise security.';
+    description: 'An RFC 9420 message/mls group providing asynchronous group communication with forward secrecy and post-compromise security for A2A agent collaboration.';
     displayName: 'MLS Group';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface MlsGroup extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      securedByEnvelope: $ObjectMetadata.Link<MailEnvelope, false>;
+      groups: $ObjectMetadata.Link<MailThread, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'groupId';
+    primaryKeyApiName: 'mlsGroupId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,18 +200,6 @@ export interface MlsGroup extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnvelopeId'
-       */
-      envelopeId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EpochNumber'
-       */
-      epochNumber: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +212,51 @@ export interface MlsGroup extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GroupActive'
+       *   display name: 'GroupEpoch'
        */
-      groupActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      groupEpoch: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GroupId'
+       *   display name: 'HasForwardSecrecy'
        */
-      groupId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      hasForwardSecrecy: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRotationAt'
+       *   display name: 'HasPostCompromiseSecurity'
        */
-      lastRotationAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      hasPostCompromiseSecurity: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastKeyRotationAt'
+       */
+      lastKeyRotationAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'MemberCount'
        */
       memberCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MlsGroupId'
+       */
+      mlsGroupId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface MlsGroup extends $ObjectTypeDefinition {
     };
     rid: 'ri.MlsGroup';
     status: 'ACTIVE';
-    titleProperty: 'groupId';
+    titleProperty: 'mlsGroupId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const MlsGroup = {
   type: 'object',
   apiName: 'MlsGroup',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'groupId',
+  primaryKeyApiName: 'mlsGroupId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MlsGroup',

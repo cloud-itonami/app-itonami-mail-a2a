@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace rotateMlsKeys {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,18 +28,6 @@ export namespace rotateMlsKeys {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    envelopeId: {
-      displayName: 'EnvelopeId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    epochNumber: {
-      displayName: 'EpochNumber';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,20 +41,26 @@ export namespace rotateMlsKeys {
       nullable: false;
       type: 'string';
     };
-    groupActive: {
-      displayName: 'GroupActive';
+    groupEpoch: {
+      displayName: 'GroupEpoch';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    hasForwardSecrecy: {
+      displayName: 'HasForwardSecrecy';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    groupId: {
-      displayName: 'GroupId';
+    hasPostCompromiseSecurity: {
+      displayName: 'HasPostCompromiseSecurity';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'boolean';
     };
-    lastRotationAt: {
-      displayName: 'LastRotationAt';
+    lastKeyRotationAt: {
+      displayName: 'LastKeyRotationAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -70,6 +70,24 @@ export namespace rotateMlsKeys {
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    mlsGroupId: {
+      displayName: 'MlsGroupId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace rotateMlsKeys {
   };
 
   /**
-   * Triggers a key rotation within the MLS group, advancing the epoch and updating member keys.
+   * Initiates a key rotation event for an MLS group, advancing the epoch to maintain forward secrecy and post-compromise security guarantees.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly envelopeId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly epochNumber: ActionParam.PrimitiveType<'integer'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly groupActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly groupEpoch: ActionParam.PrimitiveType<'integer'>;
 
-    readonly groupId: ActionParam.PrimitiveType<'string'>;
+    readonly hasForwardSecrecy?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastRotationAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly hasPostCompromiseSecurity?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly lastKeyRotationAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly memberCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly mlsGroupId: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace rotateMlsKeys {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a key rotation within the MLS group, advancing the epoch and updating member keys.
+     * Initiates a key rotation event for an MLS group, advancing the epoch to maintain forward secrecy and post-compromise security guarantees.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rotateMlsKeys.Params,
@@ -132,29 +156,32 @@ export namespace rotateMlsKeys {
 }
 
 /**
- * Triggers a key rotation within the MLS group, advancing the epoch and updating member keys.
+ * Initiates a key rotation event for an MLS group, advancing the epoch to maintain forward secrecy and post-compromise security guarantees.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [envelopeId]
- * @param {ActionParam.PrimitiveType<"integer">} epochNumber
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [groupActive]
- * @param {ActionParam.PrimitiveType<"string">} groupId
- * @param {ActionParam.PrimitiveType<"timestamp">} lastRotationAt
+ * @param {ActionParam.PrimitiveType<"integer">} groupEpoch
+ * @param {ActionParam.PrimitiveType<"boolean">} [hasForwardSecrecy]
+ * @param {ActionParam.PrimitiveType<"boolean">} [hasPostCompromiseSecurity]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastKeyRotationAt
  * @param {ActionParam.PrimitiveType<"integer">} memberCount
+ * @param {ActionParam.PrimitiveType<"string">} mlsGroupId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface rotateMlsKeys extends ActionDefinition<rotateMlsKeys.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rotateMlsKeys';
-    description: 'Triggers a key rotation within the MLS group, advancing the epoch and updating member keys.';
+    description: 'Initiates a key rotation event for an MLS group, advancing the epoch to maintain forward secrecy and post-compromise security guarantees.';
     displayName: 'Rotate MLS Keys';
     modifiedEntities: {
       MlsGroup: {

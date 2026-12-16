@@ -17,27 +17,19 @@ export namespace DomainGovernedArtifact {
 
   export interface Props {
     /**
-     *   display name: 'Egress Permitted',
-     *
-     *   description: Green-Cross ADR-2608130100 egress posture (false by default).
+     * (no ontology metadata)
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
-     *   display name: 'Execution Mode',
-     *
-     *   description: Palantir OSDK governed execution mode.
+     * (no ontology metadata)
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
-     *   display name: 'Governance Status',
-     *
-     *   description: Fail-closed OSDK governance state.
+     * (no ontology metadata)
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
-     *   display name: 'Validation Digest',
-     *
-     *   description: SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.
+     * (no ontology metadata)
      */
     readonly validationDigest: $PropType['string'] | undefined;
   }
@@ -60,54 +52,46 @@ export namespace DomainGovernedArtifact {
 export interface DomainGovernedArtifact extends $InterfaceDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'interface';
-  apiName: 'DomainGovernedArtifact';
+  apiName: 'gov.DomainGovernedArtifact';
   __DefinitionMetadata?: {
     objectSet: DomainGovernedArtifact.ObjectSet;
     props: DomainGovernedArtifact.Props;
     linksType: OsdkObjectLinks$DomainGovernedArtifact;
     strictProps: DomainGovernedArtifact.StrictProps;
-    apiName: 'DomainGovernedArtifact';
-    description: 'Common governed interface for cloud-itonami/app-itonami-mail-a2a under ADR-2608130100 and ADR-0093.';
+    apiName: 'gov.DomainGovernedArtifact';
+    description: 'Canonical governed artifact interface imported from west-manifest governance-core.';
     displayName: 'DomainGovernedArtifact';
     implementedBy: [];
     implements: [];
     links: {};
     properties: {
       /**
-       *   display name: 'Egress Permitted',
-       *
-       *   description: Green-Cross ADR-2608130100 egress posture (false by default).
+       * (no ontology metadata)
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
-       *   display name: 'Execution Mode',
-       *
-       *   description: Palantir OSDK governed execution mode.
+       * (no ontology metadata)
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
-       *   display name: 'Governance Status',
-       *
-       *   description: Fail-closed OSDK governance state.
+       * (no ontology metadata)
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
-       *   display name: 'Validation Digest',
-       *
-       *   description: SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.
+       * (no ontology metadata)
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.interface.DomainGovernedArtifact';
+    rid: 'ri.interface.gov.DomainGovernedArtifact';
     type: 'interface';
   };
 }
 
 export const DomainGovernedArtifact = {
   type: 'interface',
-  apiName: 'DomainGovernedArtifact',
+  apiName: 'gov.DomainGovernedArtifact',
   osdkMetadata: $osdkMetadata,
   internalDoNotUseMetadata: {
-    rid: 'ri.interface.DomainGovernedArtifact',
+    rid: 'ri.interface.gov.DomainGovernedArtifact',
   },
 } satisfies DomainGovernedArtifact & { internalDoNotUseMetadata: { rid: string } } as DomainGovernedArtifact;
