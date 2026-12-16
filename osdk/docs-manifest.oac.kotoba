@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-mail-a2a
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.maila2a.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-mail-a2a")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 3194)
+    (:md/sha256 "465c08f5ab38c9ab853e87b6407bca95fe150603824ce6582f59578b3e875721"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "SECURITY.md")
+    (:md/role :doc)
+    (:md/bytes 696)
+    (:md/sha256 "4add8a78fdb6cab45fb90e0cee825bde59cec8d1b1f3f6043e97b25bbd8f35c5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "spec/v1.md")
+    (:md/role :spec)
+    (:md/bytes 15353)
+    (:md/sha256 "a7b1c56d18fac261eb3a3e7ba5aa3b58c42a80c7752b6d5bfbdd3af07887e828"))
+
+)

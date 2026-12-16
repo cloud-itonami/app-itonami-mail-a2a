@@ -2,7 +2,7 @@
   "actionTypes": {
     "register-agent-card": {
       "apiName": "register-agent-card",
-      "description": "Registers or updates an agent card document in the ontology for agent discovery.",
+      "description": "Publishes a new A2A agent capability descriptor as a JSON-LD document, advertising supported skills, authentication requirements, and endpoint bindings for task delegation.",
       "displayName": "Register Agent Card",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "agentCardId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AgentCardId",
+          "required": true,
+          "typeClasses": []
+        },
         "agentName": {
           "dataType": {
             "type": "string"
@@ -20,22 +29,31 @@
           "required": true,
           "typeClasses": []
         },
-        "cardActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "CardActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "cardId": {
+        "agentVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CardId",
+          "displayName": "AgentVersion",
           "required": true,
+          "typeClasses": []
+        },
+        "authenticationSchemes": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AuthenticationSchemes",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -53,15 +71,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "endpointUri": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EndpointUri",
           "required": true,
           "typeClasses": []
         },
@@ -127,22 +136,49 @@
             }
           }
         },
-        "supportedBindings": {
+        "isActive": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "SupportedBindings",
-          "required": true,
+          "displayName": "IsActive",
+          "required": false,
           "typeClasses": []
         },
-        "taskId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TaskId",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "supportedSkills": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SupportedSkills",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +205,7 @@
     },
     "rotate-mls-keys": {
       "apiName": "rotate-mls-keys",
-      "description": "Triggers a key rotation within the MLS group, advancing the epoch and updating member keys.",
+      "description": "Initiates a key rotation event for an MLS group, advancing the epoch to maintain forward secrecy and post-compromise security guarantees.",
       "displayName": "Rotate MLS Keys",
       "operations": [
         {
@@ -178,6 +214,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -193,24 +238,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "envelopeId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EnvelopeId",
-          "required": false,
-          "typeClasses": []
-        },
-        "epochNumber": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EpochNumber",
           "required": true,
           "typeClasses": []
         },
@@ -276,30 +303,39 @@
             }
           }
         },
-        "groupActive": {
+        "groupEpoch": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "GroupEpoch",
+          "required": true,
+          "typeClasses": []
+        },
+        "hasForwardSecrecy": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "GroupActive",
+          "displayName": "HasForwardSecrecy",
           "required": false,
           "typeClasses": []
         },
-        "groupId": {
+        "hasPostCompromiseSecurity": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "GroupId",
-          "required": true,
+          "displayName": "HasPostCompromiseSecurity",
+          "required": false,
           "typeClasses": []
         },
-        "lastRotationAt": {
+        "lastKeyRotationAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastRotationAt",
+          "displayName": "LastKeyRotationAt",
           "required": true,
           "typeClasses": []
         },
@@ -310,6 +346,33 @@
           "description": "",
           "displayName": "MemberCount",
           "required": true,
+          "typeClasses": []
+        },
+        "mlsGroupId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MlsGroupId",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,8 +399,8 @@
     },
     "seal-envelope": {
       "apiName": "seal-envelope",
-      "description": "Applies the specified security format (S/MIME, OpenPGP, or MLS) to seal the mail envelope.",
-      "displayName": "Seal Envelope",
+      "description": "Applies S/MIME 4.0 or OpenPGP/MIME cryptographic protection to a mail envelope, producing a sealed envelope with authenticated confidential one-to-one delivery semantics.",
+      "displayName": "Seal Mail Envelope",
       "operations": [
         {
           "objectTypeApiName": "MailEnvelope",
@@ -345,6 +408,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -372,15 +444,6 @@
           "required": true,
           "typeClasses": []
         },
-        "envelopeVersion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EnvelopeVersion",
-          "required": true,
-          "typeClasses": []
-        },
         "executionMode": {
           "dataType": {
             "type": "string"
@@ -407,6 +470,15 @@
               }
             }
           }
+        },
+        "fromAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FromAddress",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -443,31 +515,67 @@
             }
           }
         },
-        "mimeType": {
+        "isSealed": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "MimeType",
-          "required": true,
-          "typeClasses": []
-        },
-        "payloadSizeBytes": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "PayloadSizeBytes",
+          "displayName": "IsSealed",
           "required": false,
           "typeClasses": []
         },
-        "securityFormat": {
+        "messageId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SecurityFormat",
+          "displayName": "MessageId",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sealedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SealedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "subject": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Subject",
+          "required": true,
+          "typeClasses": []
+        },
+        "toAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ToAddress",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -494,8 +602,8 @@
     },
     "settle-payment": {
       "apiName": "settle-payment",
-      "description": "Marks an x402 payment object as settled and records the settlement timestamp.",
-      "displayName": "Settle Payment",
+      "description": "Processes the settlement of an x402 v2 payment object, transitioning its status from pending to settled or failed based on payment verification.",
+      "displayName": "Settle X402 Payment",
       "operations": [
         {
           "objectTypeApiName": "X402PaymentObject",
@@ -503,6 +611,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -519,6 +636,15 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "envelopeId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EnvelopeId",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -583,6 +709,24 @@
             }
           }
         },
+        "isSettled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsSettled",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "paymentAmount": {
           "dataType": {
             "type": "double"
@@ -601,12 +745,12 @@
           "required": true,
           "typeClasses": []
         },
-        "paymentId": {
+        "paymentObjectId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PaymentId",
+          "displayName": "PaymentObjectId",
           "required": true,
           "typeClasses": []
         },
@@ -619,21 +763,21 @@
           "required": true,
           "typeClasses": []
         },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "settledAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "SettledAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "taskId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TaskId",
           "required": false,
           "typeClasses": []
         },
@@ -661,8 +805,8 @@
     },
     "submit-task": {
       "apiName": "submit-task",
-      "description": "Creates a new A2A task and initiates the mail thread binding for task submission.",
-      "displayName": "Submit Task",
+      "description": "Creates a new A2A task instance and binds it to a mail thread, initiating the task lifecycle from the submitted state with execution mode and egress posture validation.",
+      "displayName": "Submit A2A Task",
       "operations": [
         {
           "objectTypeApiName": "A2aTask",
@@ -670,12 +814,30 @@
         }
       ],
       "parameters": {
-        "agentCardUri": {
+        "agentCardId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AgentCardUri",
+          "displayName": "AgentCardId",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedAt",
           "required": true,
           "typeClasses": []
         },
@@ -768,22 +930,40 @@
             }
           }
         },
-        "inputPayload": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "InputPayload",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "outputPayload": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OutputPayload",
+          "displayName": "RepositoryAnchorId",
           "required": false,
+          "typeClasses": []
+        },
+        "retryCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RetryCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "submittedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SubmittedAt",
+          "required": true,
           "typeClasses": []
         },
         "taskId": {
@@ -802,15 +982,6 @@
           "description": "",
           "displayName": "TaskState",
           "required": true,
-          "typeClasses": []
-        },
-        "threadId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ThreadId",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -838,117 +1009,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-mail-a2a under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "A2aTask": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,37 +1120,47 @@
       },
       "linkTypes": [
         {
-          "apiName": "carryingThread",
-          "cardinality": "ONE",
-          "displayName": "carryingThread",
-          "foreignKeyPropertyApiName": "threadId",
-          "linkTypeRid": "ri.MailThread.thread-carries-task.A2aTask",
+          "apiName": "tasks",
+          "cardinality": "MANY",
+          "displayName": "tasks",
+          "linkTypeRid": "ri.A2aTask.task-belongs-to-thread.MailThread",
           "objectTypeApiName": "MailThread",
           "status": "ACTIVE"
         },
         {
-          "apiName": "requiredPayments",
-          "cardinality": "MANY",
-          "displayName": "requiredPayments",
-          "linkTypeRid": "ri.A2aTask.task-requires-payment.X402PaymentObject",
-          "objectTypeApiName": "X402PaymentObject",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "deliveringEnvelope",
+          "apiName": "task",
           "cardinality": "ONE",
-          "displayName": "deliveringEnvelope",
+          "displayName": "task",
           "foreignKeyPropertyApiName": "envelopeId",
-          "linkTypeRid": "ri.MailEnvelope.envelope-delivers-task.A2aTask",
+          "linkTypeRid": "ri.MailEnvelope.envelope-carries-task.A2aTask",
           "objectTypeApiName": "MailEnvelope",
           "status": "ACTIVE"
         },
         {
-          "apiName": "targetedAgents",
-          "cardinality": "MANY",
-          "displayName": "targetedAgents",
-          "linkTypeRid": "ri.A2aTask.task-targets-agent.AgentCard",
+          "apiName": "issuingAgent",
+          "cardinality": "ONE",
+          "displayName": "issuingAgent",
+          "foreignKeyPropertyApiName": "agentCardId",
+          "linkTypeRid": "ri.AgentCard.agent-card-issued-task.A2aTask",
           "objectTypeApiName": "AgentCard",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mail-a2a-to-repository-anchor.A2aTask",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mail-a2a-to-canonical-parent.A2aTask",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -995,7 +1168,7 @@
         "aliases": [],
         "apiName": "A2aTask",
         "datasources": [],
-        "description": "An A2A v1.0 task entity whose lifecycle is bound to mail thread state transitions.",
+        "description": "An A2A v1.0 task lifecycle instance bound to a mail thread, tracking state transitions from submission through execution to completion.",
         "displayName": "A2A Task",
         "icon": {
           "color": "#2D72D2",
@@ -1005,12 +1178,36 @@
         "pluralDisplayName": "",
         "primaryKey": "taskId",
         "properties": {
-          "agentCardUri": {
+          "agentCardId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AgentCardUri",
-            "rid": "ri.A2aTask.agentCardUri",
+            "displayName": "AgentCardId",
+            "rid": "ri.A2aTask.agentCardId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.A2aTask.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.A2aTask.completedAt",
             "status": {
               "type": "active"
             },
@@ -1077,24 +1274,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "inputPayload": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "InputPayload",
-            "rid": "ri.A2aTask.inputPayload",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.A2aTask.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "outputPayload": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OutputPayload",
-            "rid": "ri.A2aTask.outputPayload",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.A2aTask.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "retryCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RetryCount",
+            "rid": "ri.A2aTask.retryCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "submittedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SubmittedAt",
+            "rid": "ri.A2aTask.submittedAt",
             "status": {
               "type": "active"
             },
@@ -1119,18 +1340,6 @@
             },
             "displayName": "TaskState",
             "rid": "ri.A2aTask.taskState",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "threadId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ThreadId",
-            "rid": "ri.A2aTask.threadId",
             "status": {
               "type": "active"
             },
@@ -1171,7 +1380,7 @@
     "AgentCard": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1180,11 +1389,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "targetingTask",
-          "cardinality": "ONE",
-          "displayName": "targetingTask",
-          "foreignKeyPropertyApiName": "taskId",
-          "linkTypeRid": "ri.A2aTask.task-targets-agent.AgentCard",
+          "apiName": "issuedTasks",
+          "cardinality": "MANY",
+          "displayName": "issuedTasks",
+          "linkTypeRid": "ri.AgentCard.agent-card-issued-task.A2aTask",
           "objectTypeApiName": "A2aTask",
           "status": "ACTIVE"
         }
@@ -1193,7 +1401,7 @@
         "aliases": [],
         "apiName": "AgentCard",
         "datasources": [],
-        "description": "An agent card document describing a remote agent's capabilities, endpoints, and supported bindings.",
+        "description": "An A2A agent capability descriptor published as a JSON-LD document, advertising supported skills, authentication requirements, and endpoint bindings.",
         "displayName": "Agent Card",
         "icon": {
           "color": "#2D72D2",
@@ -1201,8 +1409,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "cardId",
+        "primaryKey": "agentCardId",
         "properties": {
+          "agentCardId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AgentCardId",
+            "rid": "ri.AgentCard.agentCardId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "agentName": {
             "dataType": {
               "type": "string"
@@ -1215,24 +1435,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cardActive": {
+          "agentVersion": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "CardActive",
-            "rid": "ri.AgentCard.cardActive",
+            "displayName": "AgentVersion",
+            "rid": "ri.AgentCard.agentVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cardId": {
+          "authenticationSchemes": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CardId",
-            "rid": "ri.AgentCard.cardId",
+            "displayName": "AuthenticationSchemes",
+            "rid": "ri.AgentCard.authenticationSchemes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AgentCard.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1263,18 +1495,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "endpointUri": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EndpointUri",
-            "rid": "ri.AgentCard.endpointUri",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1299,24 +1519,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "supportedBindings": {
+          "isActive": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "SupportedBindings",
-            "rid": "ri.AgentCard.supportedBindings",
+            "displayName": "IsActive",
+            "rid": "ri.AgentCard.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "taskId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TaskId",
-            "rid": "ri.AgentCard.taskId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AgentCard.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.AgentCard.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AgentCard.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "supportedSkills": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SupportedSkills",
+            "rid": "ri.AgentCard.supportedSkills",
             "status": {
               "type": "active"
             },
@@ -1350,14 +1606,14 @@
         },
         "rid": "ri.AgentCard",
         "status": "ACTIVE",
-        "titleProperty": "cardId"
+        "titleProperty": "agentCardId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "MailEnvelope": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1366,19 +1622,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "deliveredTasks",
+          "apiName": "envelopes",
           "cardinality": "MANY",
-          "displayName": "deliveredTasks",
-          "linkTypeRid": "ri.MailEnvelope.envelope-delivers-task.A2aTask",
+          "displayName": "envelopes",
+          "linkTypeRid": "ri.MailEnvelope.envelope-carries-task.A2aTask",
           "objectTypeApiName": "A2aTask",
           "status": "ACTIVE"
         },
         {
-          "apiName": "securesGroups",
+          "apiName": "envelopesViaEnvelopeContainsPayment",
           "cardinality": "MANY",
-          "displayName": "securesGroups",
-          "linkTypeRid": "ri.MailEnvelope.envelope-secures-group.MlsGroup",
-          "objectTypeApiName": "MlsGroup",
+          "displayName": "envelopesViaEnvelopeContainsPayment",
+          "linkTypeRid": "ri.MailEnvelope.envelope-contains-payment.X402PaymentObject",
+          "objectTypeApiName": "X402PaymentObject",
           "status": "ACTIVE"
         }
       ],
@@ -1386,7 +1642,7 @@
         "aliases": [],
         "apiName": "MailEnvelope",
         "datasources": [],
-        "description": "A MIME envelope conforming to envelope-v1.schema.json that carries the A2A task payload and optional x402 payment objects.",
+        "description": "An RFC 5322-compliant MIME envelope carrying the transport-neutral x402 v2 payment object and A2A protocol payload within a protected JSON body.",
         "displayName": "Mail Envelope",
         "icon": {
           "color": "#2D72D2",
@@ -1396,6 +1652,18 @@
         "pluralDisplayName": "",
         "primaryKey": "envelopeId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MailEnvelope.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1432,24 +1700,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "envelopeVersion": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EnvelopeVersion",
-            "rid": "ri.MailEnvelope.envelopeVersion",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.MailEnvelope.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "fromAddress": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FromAddress",
+            "rid": "ri.MailEnvelope.fromAddress",
             "status": {
               "type": "active"
             },
@@ -1468,36 +1736,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mimeType": {
+          "isSealed": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "MimeType",
-            "rid": "ri.MailEnvelope.mimeType",
+            "displayName": "IsSealed",
+            "rid": "ri.MailEnvelope.isSealed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadSizeBytes": {
+          "messageId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "PayloadSizeBytes",
-            "rid": "ri.MailEnvelope.payloadSizeBytes",
+            "displayName": "MessageId",
+            "rid": "ri.MailEnvelope.messageId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "securityFormat": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SecurityFormat",
-            "rid": "ri.MailEnvelope.securityFormat",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MailEnvelope.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MailEnvelope.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sealedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SealedAt",
+            "rid": "ri.MailEnvelope.sealedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "subject": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Subject",
+            "rid": "ri.MailEnvelope.subject",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "toAddress": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ToAddress",
+            "rid": "ri.MailEnvelope.toAddress",
             "status": {
               "type": "active"
             },
@@ -1538,7 +1854,7 @@
     "MailThread": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1547,11 +1863,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "carriedTasks",
-          "cardinality": "MANY",
-          "displayName": "carriedTasks",
-          "linkTypeRid": "ri.MailThread.thread-carries-task.A2aTask",
+          "apiName": "thread",
+          "cardinality": "ONE",
+          "displayName": "thread",
+          "foreignKeyPropertyApiName": "taskId",
+          "linkTypeRid": "ri.A2aTask.task-belongs-to-thread.MailThread",
           "objectTypeApiName": "A2aTask",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "securedThread",
+          "cardinality": "ONE",
+          "displayName": "securedThread",
+          "foreignKeyPropertyApiName": "mlsGroupId",
+          "linkTypeRid": "ri.MlsGroup.mls-group-secures-thread.MailThread",
+          "objectTypeApiName": "MlsGroup",
           "status": "ACTIVE"
         }
       ],
@@ -1559,7 +1885,7 @@
         "aliases": [],
         "apiName": "MailThread",
         "datasources": [],
-        "description": "An RFC 5322 message thread that serves as the transport carrier for A2A task lifecycle state transitions.",
+        "description": "An RFC 5322 threading container that groups related mail envelopes into a conversation, mapping the A2A task lifecycle onto email thread semantics.",
         "displayName": "Mail Thread",
         "icon": {
           "color": "#2D72D2",
@@ -1569,6 +1895,18 @@
         "pluralDisplayName": "",
         "primaryKey": "threadId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MailThread.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1587,6 +1925,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.MailThread.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "envelopeCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EnvelopeCount",
+            "rid": "ri.MailThread.envelopeCount",
             "status": {
               "type": "active"
             },
@@ -1617,24 +1967,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "messageId": {
+          "isArchived": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "MessageId",
-            "rid": "ri.MailThread.messageId",
+            "displayName": "IsArchived",
+            "rid": "ri.MailThread.isArchived",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "subjectLine": {
+          "lastActivityAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastActivityAt",
+            "rid": "ri.MailThread.lastActivityAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "mlsGroupId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SubjectLine",
-            "rid": "ri.MailThread.subjectLine",
+            "displayName": "MlsGroupId",
+            "rid": "ri.MailThread.mlsGroupId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MailThread.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MailThread.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "taskId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TaskId",
+            "rid": "ri.MailThread.taskId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "threadDepth": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ThreadDepth",
+            "rid": "ri.MailThread.threadDepth",
             "status": {
               "type": "active"
             },
@@ -1653,12 +2063,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "threadState": {
+          "threadSubject": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ThreadState",
-            "rid": "ri.MailThread.threadState",
+            "displayName": "ThreadSubject",
+            "rid": "ri.MailThread.threadSubject",
             "status": {
               "type": "active"
             },
@@ -1699,7 +2109,7 @@
     "MlsGroup": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1708,12 +2118,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "securedByEnvelope",
-          "cardinality": "ONE",
-          "displayName": "securedByEnvelope",
-          "foreignKeyPropertyApiName": "envelopeId",
-          "linkTypeRid": "ri.MailEnvelope.envelope-secures-group.MlsGroup",
-          "objectTypeApiName": "MailEnvelope",
+          "apiName": "groups",
+          "cardinality": "MANY",
+          "displayName": "groups",
+          "linkTypeRid": "ri.MlsGroup.mls-group-secures-thread.MailThread",
+          "objectTypeApiName": "MailThread",
           "status": "ACTIVE"
         }
       ],
@@ -1721,7 +2130,7 @@
         "aliases": [],
         "apiName": "MlsGroup",
         "datasources": [],
-        "description": "An RFC 9420 message/mls group providing asynchronous group communication with forward secrecy and post-compromise security.",
+        "description": "An RFC 9420 message/mls group providing asynchronous group communication with forward secrecy and post-compromise security for A2A agent collaboration.",
         "displayName": "MLS Group",
         "icon": {
           "color": "#2D72D2",
@@ -1729,8 +2138,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "groupId",
+        "primaryKey": "mlsGroupId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MlsGroup.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1749,30 +2170,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.MlsGroup.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "envelopeId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EnvelopeId",
-            "rid": "ri.MlsGroup.envelopeId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "epochNumber": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EpochNumber",
-            "rid": "ri.MlsGroup.epochNumber",
             "status": {
               "type": "active"
             },
@@ -1803,36 +2200,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "groupActive": {
+          "groupEpoch": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "GroupEpoch",
+            "rid": "ri.MlsGroup.groupEpoch",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "hasForwardSecrecy": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "GroupActive",
-            "rid": "ri.MlsGroup.groupActive",
+            "displayName": "HasForwardSecrecy",
+            "rid": "ri.MlsGroup.hasForwardSecrecy",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "groupId": {
+          "hasPostCompromiseSecurity": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "GroupId",
-            "rid": "ri.MlsGroup.groupId",
+            "displayName": "HasPostCompromiseSecurity",
+            "rid": "ri.MlsGroup.hasPostCompromiseSecurity",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRotationAt": {
+          "lastKeyRotationAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastRotationAt",
-            "rid": "ri.MlsGroup.lastRotationAt",
+            "displayName": "LastKeyRotationAt",
+            "rid": "ri.MlsGroup.lastKeyRotationAt",
             "status": {
               "type": "active"
             },
@@ -1845,6 +2254,42 @@
             },
             "displayName": "MemberCount",
             "rid": "ri.MlsGroup.memberCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "mlsGroupId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "MlsGroupId",
+            "rid": "ri.MlsGroup.mlsGroupId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MlsGroup.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MlsGroup.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1878,14 +2323,14 @@
         },
         "rid": "ri.MlsGroup",
         "status": "ACTIVE",
-        "titleProperty": "groupId"
+        "titleProperty": "mlsGroupId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "X402PaymentObject": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1894,12 +2339,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "requiredByTask",
+          "apiName": "paymentObject",
           "cardinality": "ONE",
-          "displayName": "requiredByTask",
-          "foreignKeyPropertyApiName": "taskId",
-          "linkTypeRid": "ri.A2aTask.task-requires-payment.X402PaymentObject",
-          "objectTypeApiName": "A2aTask",
+          "displayName": "paymentObject",
+          "foreignKeyPropertyApiName": "envelopeId",
+          "linkTypeRid": "ri.MailEnvelope.envelope-contains-payment.X402PaymentObject",
+          "objectTypeApiName": "MailEnvelope",
           "status": "ACTIVE"
         }
       ],
@@ -1907,7 +2352,7 @@
         "aliases": [],
         "apiName": "X402PaymentObject",
         "datasources": [],
-        "description": "A transport-neutral x402 v2 payment object carried within the protected JSON body of a mail envelope.",
+        "description": "A transport-neutral x402 v2 payment object carried within the protected JSON body of a mail envelope, enabling agent-to-agent micropayment settlement.",
         "displayName": "X402 Payment Object",
         "icon": {
           "color": "#2D72D2",
@@ -1915,8 +2360,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "paymentId",
+        "primaryKey": "paymentObjectId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.X402PaymentObject.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1935,6 +2392,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.X402PaymentObject.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "envelopeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EnvelopeId",
+            "rid": "ri.X402PaymentObject.envelopeId",
             "status": {
               "type": "active"
             },
@@ -1965,6 +2434,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isSettled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsSettled",
+            "rid": "ri.X402PaymentObject.isSettled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.X402PaymentObject.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "paymentAmount": {
             "dataType": {
               "type": "double"
@@ -1989,12 +2482,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "paymentId": {
+          "paymentObjectId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PaymentId",
-            "rid": "ri.X402PaymentObject.paymentId",
+            "displayName": "PaymentObjectId",
+            "rid": "ri.X402PaymentObject.paymentObjectId",
             "status": {
               "type": "active"
             },
@@ -2013,24 +2506,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "settledAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "SettledAt",
-            "rid": "ri.X402PaymentObject.settledAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.X402PaymentObject.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "taskId": {
+          "settledAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "TaskId",
-            "rid": "ri.X402PaymentObject.taskId",
+            "displayName": "SettledAt",
+            "rid": "ri.X402PaymentObject.settledAt",
             "status": {
               "type": "active"
             },
@@ -2064,57 +2557,179 @@
         },
         "rid": "ri.X402PaymentObject",
         "status": "ACTIVE",
-        "titleProperty": "paymentId"
+        "titleProperty": "paymentObjectId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mailA2aGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "mailA2aGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.mail-a2a-to-repository-anchor.A2aTask",
+          "objectTypeApiName": "A2aTask",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "mailA2aDomainItems",
+          "cardinality": "MANY",
+          "displayName": "mailA2aDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.mail-a2a-to-canonical-parent.A2aTask",
+          "objectTypeApiName": "A2aTask",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiMailA2a",
-    "description": "Store-and-forward email binding for A2A v1.0 that maps task lifecycle onto RFC 5322 threads with x402 payment objects and MLS-protected groups.",
+    "description": "Store-and-forward email binding for A2A v1.0 with x402 payment objects and MLS-protected groups, mapping the A2A task lifecycle onto RFC 5322 threads and MIME parts.",
     "displayName": "MailA2A Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-mail-a2a-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

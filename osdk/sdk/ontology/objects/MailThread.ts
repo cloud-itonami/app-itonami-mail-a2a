@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { A2aTask } from './A2aTask.js';
+import type { MlsGroup } from './MlsGroup.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,22 +18,36 @@ import type {
 
 export namespace MailThread {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'envelopeCount'
     | 'executionMode'
     | 'governanceStatus'
-    | 'messageId'
-    | 'subjectLine'
+    | 'isArchived'
+    | 'lastActivityAt'
+    | 'mlsGroupId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'taskId'
+    | 'threadDepth'
     | 'threadId'
-    | 'threadState'
+    | 'threadSubject'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly carriedTasks: A2aTask.ObjectSet;
+    readonly securedThread: $SingleLinkAccessor<MlsGroup>;
+    readonly thread: $SingleLinkAccessor<A2aTask>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,6 +63,12 @@ export namespace MailThread {
     /**
      *   property status: active
      *
+     *   display name: 'EnvelopeCount'
+     */
+    readonly envelopeCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -60,15 +81,45 @@ export namespace MailThread {
     /**
      *   property status: active
      *
-     *   display name: 'MessageId'
+     *   display name: 'IsArchived'
      */
-    readonly messageId: $PropType['string'] | undefined;
+    readonly isArchived: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubjectLine'
+     *   display name: 'LastActivityAt'
      */
-    readonly subjectLine: $PropType['string'] | undefined;
+    readonly lastActivityAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MlsGroupId'
+     */
+    readonly mlsGroupId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TaskId'
+     */
+    readonly taskId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ThreadDepth'
+     */
+    readonly threadDepth: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -78,9 +129,9 @@ export namespace MailThread {
     /**
      *   property status: active
      *
-     *   display name: 'ThreadState'
+     *   display name: 'ThreadSubject'
      */
-    readonly threadState: $PropType['string'] | undefined;
+    readonly threadSubject: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +174,7 @@ export interface MailThread extends $ObjectTypeDefinition {
     strictProps: MailThread.StrictProps;
     requiredProps: 'threadId';
     apiName: 'MailThread';
-    description: 'An RFC 5322 message thread that serves as the transport carrier for A2A task lifecycle state transitions.';
+    description: 'An RFC 5322 threading container that groups related mail envelopes into a conversation, mapping the A2A task lifecycle onto email thread semantics.';
     displayName: 'Mail Thread';
     icon: {
       type: 'blueprint';
@@ -132,18 +183,25 @@ export interface MailThread extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      carriedTasks: $ObjectMetadata.Link<A2aTask, true>;
+      securedThread: $ObjectMetadata.Link<MlsGroup, false>;
+      thread: $ObjectMetadata.Link<A2aTask, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'threadId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -159,6 +217,12 @@ export interface MailThread extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EnvelopeCount'
+       */
+      envelopeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -171,15 +235,45 @@ export interface MailThread extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MessageId'
+       *   display name: 'IsArchived'
        */
-      messageId: $PropertyDef<'string', 'nullable', 'single'>;
+      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubjectLine'
+       *   display name: 'LastActivityAt'
        */
-      subjectLine: $PropertyDef<'string', 'nullable', 'single'>;
+      lastActivityAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MlsGroupId'
+       */
+      mlsGroupId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TaskId'
+       */
+      taskId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ThreadDepth'
+       */
+      threadDepth: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,9 +283,9 @@ export interface MailThread extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ThreadState'
+       *   display name: 'ThreadSubject'
        */
-      threadState: $PropertyDef<'string', 'nullable', 'single'>;
+      threadSubject: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

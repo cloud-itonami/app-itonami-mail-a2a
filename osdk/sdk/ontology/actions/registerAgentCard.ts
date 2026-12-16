@@ -11,22 +11,34 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerAgentCard {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    agentCardId: {
+      displayName: 'AgentCardId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     agentName: {
       displayName: 'AgentName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    cardActive: {
-      displayName: 'CardActive';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    cardId: {
-      displayName: 'CardId';
+    agentVersion: {
+      displayName: 'AgentVersion';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    authenticationSchemes: {
+      displayName: 'AuthenticationSchemes';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,12 +53,6 @@ export namespace registerAgentCard {
       nullable: false;
       type: 'boolean';
     };
-    endpointUri: {
-      displayName: 'EndpointUri';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -59,16 +65,34 @@ export namespace registerAgentCard {
       nullable: false;
       type: 'string';
     };
-    supportedBindings: {
-      displayName: 'SupportedBindings';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    taskId: {
-      displayName: 'TaskId';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    supportedSkills: {
+      displayName: 'SupportedSkills';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,28 +110,36 @@ export namespace registerAgentCard {
   };
 
   /**
-   * Registers or updates an agent card document in the ontology for agent discovery.
+   * Publishes a new A2A agent capability descriptor as a JSON-LD document, advertising supported skills, authentication requirements, and endpoint bindings for task delegation.
    */
   export interface Params {
+    readonly agentCardId: ActionParam.PrimitiveType<'string'>;
+
     readonly agentName: ActionParam.PrimitiveType<'string'>;
 
-    readonly cardActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly agentVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly cardId: ActionParam.PrimitiveType<'string'>;
+    readonly authenticationSchemes?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly endpointUri: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly supportedBindings: ActionParam.PrimitiveType<'string'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly taskId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly supportedSkills: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace registerAgentCard {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers or updates an agent card document in the ontology for agent discovery.
+     * Publishes a new A2A agent capability descriptor as a JSON-LD document, advertising supported skills, authentication requirements, and endpoint bindings for task delegation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerAgentCard.Params,
@@ -132,29 +164,33 @@ export namespace registerAgentCard {
 }
 
 /**
- * Registers or updates an agent card document in the ontology for agent discovery.
+ * Publishes a new A2A agent capability descriptor as a JSON-LD document, advertising supported skills, authentication requirements, and endpoint bindings for task delegation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} agentCardId
  * @param {ActionParam.PrimitiveType<"string">} agentName
- * @param {ActionParam.PrimitiveType<"boolean">} [cardActive]
- * @param {ActionParam.PrimitiveType<"string">} cardId
+ * @param {ActionParam.PrimitiveType<"string">} agentVersion
+ * @param {ActionParam.PrimitiveType<"string">} [authenticationSchemes]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} endpointUri
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} supportedBindings
- * @param {ActionParam.PrimitiveType<"string">} [taskId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} supportedSkills
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerAgentCard extends ActionDefinition<registerAgentCard.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerAgentCard';
-    description: 'Registers or updates an agent card document in the ontology for agent discovery.';
+    description: 'Publishes a new A2A agent capability descriptor as a JSON-LD document, advertising supported skills, authentication requirements, and endpoint bindings for task delegation.';
     displayName: 'Register Agent Card';
     modifiedEntities: {
       AgentCard: {

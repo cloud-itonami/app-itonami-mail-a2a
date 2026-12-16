@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace submitTask {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    agentCardUri: {
-      displayName: 'AgentCardUri';
+    agentCardId: {
+      displayName: 'AgentCardId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,17 +59,29 @@ export namespace submitTask {
       nullable: false;
       type: 'string';
     };
-    inputPayload: {
-      displayName: 'InputPayload';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    outputPayload: {
-      displayName: 'OutputPayload';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    retryCount: {
+      displayName: 'RetryCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    submittedAt: {
+      displayName: 'SubmittedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     taskId: {
       displayName: 'TaskId';
@@ -69,12 +93,6 @@ export namespace submitTask {
       displayName: 'TaskState';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    threadId: {
-      displayName: 'ThreadId';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,10 +110,14 @@ export namespace submitTask {
   };
 
   /**
-   * Creates a new A2A task and initiates the mail thread binding for task submission.
+   * Creates a new A2A task instance and binds it to a mail thread, initiating the task lifecycle from the submitted state with execution mode and egress posture validation.
    */
   export interface Params {
-    readonly agentCardUri: ActionParam.PrimitiveType<'string'>;
+    readonly agentCardId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,15 +129,17 @@ export namespace submitTask {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly inputPayload: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly outputPayload?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly retryCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly submittedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly taskId: ActionParam.PrimitiveType<'string'>;
 
     readonly taskState: ActionParam.PrimitiveType<'string'>;
-
-    readonly threadId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace submitTask {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new A2A task and initiates the mail thread binding for task submission.
+     * Creates a new A2A task instance and binds it to a mail thread, initiating the task lifecycle from the submitted state with execution mode and egress posture validation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: submitTask.Params,
@@ -140,31 +164,34 @@ export namespace submitTask {
 }
 
 /**
- * Creates a new A2A task and initiates the mail thread binding for task submission.
+ * Creates a new A2A task instance and binds it to a mail thread, initiating the task lifecycle from the submitted state with execution mode and egress posture validation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} agentCardUri
+ * @param {ActionParam.PrimitiveType<"string">} [agentCardId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} [envelopeId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} inputPayload
- * @param {ActionParam.PrimitiveType<"string">} [outputPayload]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [retryCount]
+ * @param {ActionParam.PrimitiveType<"timestamp">} submittedAt
  * @param {ActionParam.PrimitiveType<"string">} taskId
  * @param {ActionParam.PrimitiveType<"string">} taskState
- * @param {ActionParam.PrimitiveType<"string">} [threadId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface submitTask extends ActionDefinition<submitTask.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'submitTask';
-    description: 'Creates a new A2A task and initiates the mail thread binding for task submission.';
-    displayName: 'Submit Task';
+    description: 'Creates a new A2A task instance and binds it to a mail thread, initiating the task lifecycle from the submitted state with execution mode and egress posture validation.';
+    displayName: 'Submit A2A Task';
     modifiedEntities: {
       A2aTask: {
         created: true;

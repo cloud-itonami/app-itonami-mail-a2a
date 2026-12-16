@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { ACTION_BINDINGS, ONTOLOGY_RID, type ActionApiName } from "./constants.mts";
+import { ACTION_BINDINGS, CROSS_ONTOLOGY_MODE, ONTOLOGY_RID, type ActionApiName } from "./constants.mts";
 import { computeValidationDigest, createDomainOsdkRuntime, getSchemaSummary } from "./runtime.mts";
 
 const osdkDir = import.meta.dirname;
@@ -28,6 +28,15 @@ describe("cloud-itonami/app-itonami-mail-a2a Palantir OSDK & Kotoba OaC", () => 
 
     const oacTxt = readFileSync(join(osdkDir, "ontology.oac.kotoba"), "utf8");
     assert.match(oacTxt, /\(:schema-version "kotoba\/oac\/v1"\)/);
+
+    if (CROSS_ONTOLOGY_MODE) {
+      assert.equal(summary.interfaceTypes.length, 0, "Zero duplicate local interfaces in cross-ontology mode");
+      assert.ok(summary.importedInterfaceTypes.includes("gov.DomainGovernedArtifact"));
+      assert.ok(summary.importedObjectTypes.includes("gov.RepositoryAnchor"));
+      assert.ok(summary.crossOntologyLinks.length >= 2, "Expected >= 2 cross-ontology defineLinks");
+      assert.equal(summary.docsManifestPresent, true);
+      assert.match(oacTxt, /\(:imports \[/);
+    }
   });
 
   it("enforces VALIDATE_ONLY -> VALIDATE_AND_EXECUTE and Green-Cross fail-closed", () => {
